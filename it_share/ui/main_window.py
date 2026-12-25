@@ -118,6 +118,27 @@ class MainWindow(QMainWindow):
         header.addWidget(self._theme_btn)
         outer.addLayout(header)
 
+        # Red Server Error Banner (shown only if local server fails to start / listen)
+        self._error_banner = QFrame(self)
+        self._error_banner.setObjectName("ErrorBanner")
+        err_layout = QHBoxLayout(self._error_banner)
+        err_layout.setContentsMargins(14, 10, 14, 10)
+        err_layout.setSpacing(10)
+
+        self._error_label = QLabel("", self)
+        self._error_label.setProperty("class", "ErrorBannerText")
+        self._error_label.setWordWrap(True)
+
+        self._retry_server_btn = QPushButton("إعادة تشغيل الخادم", self)
+        self._retry_server_btn.setProperty("class", "Danger")
+        self._retry_server_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._retry_server_btn.clicked.connect(self._retry_server_start)
+
+        err_layout.addWidget(self._error_label, stretch=1)
+        err_layout.addWidget(self._retry_server_btn)
+        self._error_banner.setVisible(False)
+        outer.addWidget(self._error_banner)
+
         # Main two-column split (in RTL: first widget appears on the right)
         body = QHBoxLayout()
         body.setSpacing(16)
@@ -354,9 +375,27 @@ class MainWindow(QMainWindow):
         self._apply_theme()
 
     def _refresh_connection_display(self) -> None:
-        url = self.runner.url
-        self._url_label.setText(url)
-        self._qr_widget.set_url(url)
+        listening = self.runner.verify_listening()
+        if listening:
+            url = self.runner.url
+            self._url_label.setText(url)
+            self._qr_widget.set_url(url)
+            self._qr_widget.setVisible(True)
+            self._error_banner.setVisible(False)
+        else:
+            err_detail = self.runner.last_error or "الخادم المحلي لا يستجيب حالياً."
+            self._url_label.setText("الخادم غير متصل")
+            self._qr_widget.setVisible(False)
+            self._error_label.setText(f"تعذر تشغيل الخادم المحلي: {err_detail}")
+            self._error_banner.setVisible(True)
+
+    def _retry_server_start(self) -> None:
+        self.runner.stop()
+        self.runner.start(raise_on_error=False)
+        self._refresh_connection_display()
+        self._refresh_firewall_banner()
+        if self.runner.is_running:
+            self.statusBar().showMessage(f"تم تشغيل الخادم بنجاح: {self.runner.url}", 3000)
 
     def _refresh_firewall_banner(self) -> None:
         status = check_windows_firewall_status(self.runner.port)

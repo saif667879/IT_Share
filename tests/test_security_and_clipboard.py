@@ -105,6 +105,31 @@ def test_background_server_runner_starts_and_stops_cleanly(tmp_path: Path) -> No
     runner = ServerRunner(state=state, host="127.0.0.1")
     runner.start()
     try:
+        assert runner.is_running is True
+        assert runner.verify_listening() is True
+        resp = httpx.get(f"http://127.0.0.1:{runner.port}/api/info", timeout=3.0)
+        assert resp.status_code == 200
+        assert resp.json()["app_name"] == "IT Share"
+    finally:
+        runner.stop()
+
+
+def test_server_runner_succeeds_in_windowed_mode_with_none_stdio(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Simulate PyInstaller console=False where sys.stdout and sys.stderr are None."""
+    import sys
+
+    monkeypatch.setattr(sys, "stdout", None)
+    monkeypatch.setattr(sys, "stderr", None)
+
+    state = AppState(download_dir=tmp_path)
+    runner = ServerRunner(state=state, host="127.0.0.1")
+    runner.start()
+    try:
+        assert runner.is_running is True
+        assert runner.last_error is None
+        assert runner.verify_listening() is True
         resp = httpx.get(f"http://127.0.0.1:{runner.port}/api/info", timeout=3.0)
         assert resp.status_code == 200
         assert resp.json()["app_name"] == "IT Share"

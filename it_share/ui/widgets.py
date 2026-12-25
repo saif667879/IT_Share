@@ -8,7 +8,7 @@ from pathlib import Path
 import qrcode
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDropEvent, QImage, QPixmap
-from PySide6.QtWidgets import QFrame, QLabel, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QLabel, QPushButton, QSizePolicy, QVBoxLayout, QWidget
 
 
 def generate_qr_pixmap(data: str, size: int = 210) -> QPixmap:
@@ -62,14 +62,17 @@ class DropZoneWidget(QFrame):
         self.setObjectName("DropZone")
         self.setAcceptDrops(True)
         self.setProperty("dragActive", False)
+        self.setMinimumHeight(156)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(16, 18, 16, 18)
-        layout.setSpacing(8)
+        layout.setContentsMargins(20, 20, 20, 20)
+        layout.setSpacing(10)
         layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         self._title = QLabel("اسحب الملفات وأفلتها هنا لإرسالها للهاتف فوراً", self)
         self._title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._title.setWordWrap(True)
         self._title.setProperty("class", "SectionTitle")
 
         self._subtitle = QLabel("يدعم الملفات المفردة، المجموعات الكبيرة، الصور، الفيديوهات، وملفات PDF بجودة أصلية", self)
@@ -79,11 +82,14 @@ class DropZoneWidget(QFrame):
 
         self._btn = QPushButton("إضافة ملفات للإرسال", self)
         self._btn.setProperty("class", "Primary")
+        self._btn.setMinimumHeight(38)
+        self._btn.setMinimumWidth(180)
         self._btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self._btn.clicked.connect(self.browse_clicked.emit)
 
         layout.addWidget(self._title)
         layout.addWidget(self._subtitle)
+        layout.addSpacing(6)
         layout.addWidget(self._btn, alignment=Qt.AlignmentFlag.AlignCenter)
 
     def _set_drag_active(self, active: bool) -> None:

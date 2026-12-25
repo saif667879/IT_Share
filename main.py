@@ -7,14 +7,50 @@ Windows desktop interface. Supports `--headless` for CLI/testing verification.
 from __future__ import annotations
 
 import argparse
+import logging
+import os
 import signal
 import sys
+import tempfile
 import time
 from pathlib import Path
 
-from it_share.config import APP_NAME, DEFAULT_PORT
-from it_share.server.runner import ServerRunner
-from it_share.server.state import AppState
+
+def get_log_file_path() -> Path:
+    return Path(tempfile.gettempdir()) / "IT_Share.log"
+
+
+def configure_windowed_stdio() -> None:
+    """Protect against sys.stdout/sys.stderr being None in PyInstaller windowed mode."""
+    log_path = get_log_file_path()
+    stream = None
+    if sys.stdout is None or sys.stderr is None:
+        try:
+            stream = open(log_path, "a", encoding="utf-8", buffering=1)
+        except OSError:
+            stream = open(os.devnull, "w", encoding="utf-8")
+        if sys.stdout is None:
+            sys.stdout = stream
+        if sys.stderr is None:
+            sys.stderr = stream
+
+    # Always attach a safe file handler for diagnostics without touching console streams
+    root_logger = logging.getLogger("it_share")
+    if not root_logger.handlers:
+        root_logger.setLevel(logging.INFO)
+        try:
+            fh = logging.FileHandler(log_path, encoding="utf-8")
+            fh.setFormatter(logging.Formatter("%(asctime)s [%(levelname)s] %(name)s: %(message)s"))
+            root_logger.addHandler(fh)
+        except OSError:
+            root_logger.addHandler(logging.NullHandler())
+
+
+configure_windowed_stdio()
+
+from it_share.config import APP_NAME, DEFAULT_PORT  # noqa: E402
+from it_share.server.runner import ServerRunner  # noqa: E402
+from it_share.server.state import AppState  # noqa: E402
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -26,12 +62,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
+    configure_windowed_stdio()
     args = parse_args(argv)
     state = AppState(download_dir=args.download_dir)
     runner = ServerRunner(state=state, port=args.port)
-    url = runner.start()
 
     if args.headless:
+        url = runner.start(raise_on_error=True)
         print(f"{APP_NAME} headless server running at {url}")
         print(f"Download directory: {state.download_dir}")
         stop_requested = False
@@ -48,6 +85,9 @@ def main(argv: list[str] | None = None) -> int:
         finally:
             runner.stop()
         return 0
+
+    # Start server without aborting GUI startup so any error is shown in a clear red UI banner
+    runner.start(raise_on_error=False)
 
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QApplication

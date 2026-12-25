@@ -14,9 +14,11 @@ datas = [
 ]
 
 hiddenimports = [
+    "uvicorn",
     "uvicorn.logging",
     "uvicorn.loops",
     "uvicorn.loops.auto",
+    "uvicorn.loops.asyncio",
     "uvicorn.protocols",
     "uvicorn.protocols.http",
     "uvicorn.protocols.http.auto",
@@ -24,6 +26,8 @@ hiddenimports = [
     "uvicorn.protocols.websockets",
     "uvicorn.protocols.websockets.auto",
     "uvicorn.protocols.websockets.websockets_impl",
+    "uvicorn.protocols.websockets.websockets_sansio_impl",
+    "uvicorn.protocols.websockets.wsproto_impl",
     "uvicorn.lifespan",
     "uvicorn.lifespan.on",
     "uvicorn.lifespan.off",
@@ -31,6 +35,7 @@ hiddenimports = [
     "websockets.legacy",
     "websockets.legacy.server",
     "multipart",
+    "python_multipart",
     "aiofiles",
     "zipstream",
     "ifaddr",

@@ -99,6 +99,18 @@ def build_stylesheet(dark: bool) -> str:
         border: 2px solid {COLOR_PRIMARY_HOVER};
     }}
 
+    QFrame#ErrorBanner {{
+        background-color: {danger_bg};
+        border: 1.5px solid {danger_fg};
+        border-radius: 12px;
+    }}
+
+    QLabel.ErrorBannerText {{
+        color: {danger_fg};
+        font-size: 13px;
+        font-weight: 700;
+    }}
+
     QLabel.Title {{
         font-size: 19px;
         font-weight: 700;
