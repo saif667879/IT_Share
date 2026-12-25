@@ -1,0 +1,49 @@
+name: Build IT Share Windows
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  test-and-build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Run pytest suite
+        run: pytest -v
+
+      - name: Build standalone Windows executable
+        run: pyinstaller --clean --noconfirm IT_Share.spec
+
+      - name: Verify executable output
+        shell: pwsh
+        run: |
+          if (!(Test-Path "dist/IT_Share_Windows_v1.exe")) {
+            Write-Error "dist/IT_Share_Windows_v1.exe was not produced!"
+            exit 1
+          }
+          Get-Item "dist/IT_Share_Windows_v1.exe" | Select-Object Name, Length
+
+      - name: Upload Windows executable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: IT_Share_Windows_v1
+          path: dist/IT_Share_Windows_v1.exe
+          retention-days: 30

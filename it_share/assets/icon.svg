@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="#FFFFFF"/>
+  <!-- Top arrow pointing right -->
+  <path d="M 104 196 H 332 V 142 L 424 212 L 332 282 V 228 H 104 Z"
+        fill="#00BFA5" stroke="#00BFA5" stroke-width="12" stroke-linejoin="round"/>
+  <!-- Bottom arrow pointing left -->
+  <path d="M 408 316 H 180 V 370 L 88 300 L 180 230 V 284 H 408 Z"
+        fill="#00BFA5" stroke="#00BFA5" stroke-width="12" stroke-linejoin="round"/>
+</svg>

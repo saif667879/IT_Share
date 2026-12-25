@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#00BFA5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="IT Share" />
+  <title>IT Share — نقل الملفات عبر Wi-Fi</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- PIN Modal (shown only when 4-digit PIN is enabled on Windows) -->
+  <div id="pinOverlay" class="pin-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+    <div class="pin-card">
+      <img src="/icon.svg" alt="IT Share" class="pin-logo" />
+      <h2 id="pinTitle">أدخل رمز PIN</h2>
+      <p class="pin-subtitle">تطبيق IT Share على الكمبيوتر محمي برمز مكوّن من 4 أرقام.</p>
+      <form id="pinForm" autocomplete="off">
+        <input
+          id="pinInput"
+          type="text"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          maxlength="4"
+          placeholder="••••"
+          dir="ltr"
+          required
+          aria-label="رمز PIN"
+        />
+        <div id="pinError" class="pin-error hidden">رمز PIN غير صحيح، حاول مرة أخرى.</div>
+        <button type="submit" class="btn btn-primary btn-full">فتح الاتصال</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- App Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="/icon.svg" alt="IT Share" class="brand-icon" />
+        <div class="brand-text">
+          <h1>IT Share</h1>
+          <div class="conn-pill" id="connBadge">
+            <span class="conn-dot"></span>
+            <span id="connLabel">جاري الاتصال...</span>
+          </div>
+        </div>
+      </div>
+
+      <button id="themeToggle" class="icon-btn" type="button" title="تبديل المظهر" aria-label="تبديل المظهر الفاتح والداكن">
+        <svg id="themeIconSun" class="icon-svg hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg id="themeIconMoon" class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Section 1: Phone -> PC Upload -->
+    <section class="card" aria-labelledby="uploadHeading">
+      <div class="card-header">
+        <div>
+          <h2 id="uploadHeading">إرسال إلى الكمبيوتر</h2>
+          <p class="card-sub">نقل فوري بأعلى سرعة Wi-Fi وبجودة أصلية 100% بدون ضغط</p>
+        </div>
+        <span class="badge badge-teal">جودة أصلية</span>
+      </div>
+
+      <input id="fileInput" type="file" multiple class="sr-only" />
+      <button id="pickFilesBtn" type="button" class="btn btn-primary btn-lg btn-full upload-trigger">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        <span>إرسال ملفات للكمبيوتر</span>
+      </button>
+      <p class="hint-text">يمكنك اختيار ملف واحد أو عشرات الصور والفيديوهات والمستندات دفعة واحدة</p>
+
+      <!-- Overall Upload Progress -->
+      <div id="overallProgressBox" class="progress-panel hidden">
+        <div class="progress-meta">
+          <span id="overallStatusText">جاري الإرسال...</span>
+          <span id="overallSpeedText" class="speed-chip" dir="ltr">0.0 MB/s</span>
+        </div>
+        <div class="progress-track">
+          <div id="overallProgressBar" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <div class="progress-footer">
+          <span id="overallCountText">0 / 0</span>
+          <button id="cancelUploadBtn" type="button" class="btn btn-danger btn-sm">إلغاء الإرسال</button>
+        </div>
+      </div>
+
+      <!-- Per-file Queue List -->
+      <ul id="uploadList" class="file-list upload-list hidden"></ul>
+    </section>
+
+    <!-- Section 2: PC -> Phone Download -->
+    <section class="card" aria-labelledby="downloadHeading">
+      <div class="card-header">
+        <div class="title-with-count">
+          <h2 id="downloadHeading">ملفات من الكمبيوتر</h2>
+          <span id="sharedCountBadge" class="count-pill">0</span>
+        </div>
+        <a id="downloadAllZipBtn" href="/api/shared/download-zip" class="btn btn-outline btn-sm hidden">
+          <svg class="btn-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>تحميل الكل (ZIP)</span>
+        </a>
+      </div>
+
+      <div id="sharedEmptyState" class="empty-state">
+        <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
+          <polyline points="13 2 13 9 20 9"></polyline>
+        </svg>
+        <p>لا توجد ملفات مرسلة من الكمبيوتر حالياً.</p>
+        <span>اسحب الملفات إلى نافذة IT Share على الكمبيوتر لتظهر هنا فوراً.</span>
+      </div>
+
+      <ul id="sharedList" class="file-list hidden"></ul>
+    </section>
+
+    <!-- Section 3: Instant Clipboard / Text & Link Sharing -->
+    <section class="card" aria-labelledby="clipboardHeading">
+      <div class="card-header">
+        <div>
+          <h2 id="clipboardHeading">مشاركة نص أو رابط</h2>
+          <p class="card-sub">تزامن فوري بين الهاتف والكمبيوتر</p>
+        </div>
+      </div>
+
+      <textarea
+        id="clipboardInput"
+        class="clipboard-box"
+        rows="3"
+        dir="auto"
+        placeholder="الصق هنا أي رابط أو ملاحظة لإرسالها للكمبيوتر فوراً..."
+      ></textarea>
+
+      <div class="clipboard-actions">
+        <button id="sendClipboardBtn" type="button" class="btn btn-primary">إرسال للكمبيوتر</button>
+        <button id="copyClipboardBtn" type="button" class="btn btn-secondary">نسخ</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p dir="ltr">© 2026 Shahrazad. All rights reserved.</p>
+  </footer>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
