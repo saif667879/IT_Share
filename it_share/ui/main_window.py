@@ -86,23 +86,19 @@ class MainWindow(QMainWindow):
         outer.setContentsMargins(18, 14, 18, 12)
         outer.setSpacing(14)
 
-        # Top header bar
+        # Top header bar (Icon + IT Share vertically centered on one clean line)
         header = QHBoxLayout()
-        header.setSpacing(12)
+        header.setSpacing(10)
 
         brand_icon_lbl = QLabel(self)
+        brand_icon_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         png_path = get_assets_dir() / "icon.png"
         if png_path.is_file():
             brand_icon_lbl.setPixmap(QIcon(str(png_path)).pixmap(36, 36))
 
-        title_box = QVBoxLayout()
-        title_box.setSpacing(0)
         title_lbl = QLabel(APP_NAME, self)
         title_lbl.setProperty("class", "Title")
-        sub_lbl = QLabel("نقل الملفات محلياً عبر Wi-Fi بدون ضغط وبجودة أصلية 100%", self)
-        sub_lbl.setProperty("class", "Muted")
-        title_box.addWidget(title_lbl)
-        title_box.addWidget(sub_lbl)
+        title_lbl.setAlignment(Qt.AlignmentFlag.AlignVCenter)
 
         self._clients_badge = QLabel("الهواتف المتصلة: 0", self)
         self._clients_badge.setProperty("class", "Badge")
@@ -111,11 +107,11 @@ class MainWindow(QMainWindow):
         self._theme_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self._theme_btn.clicked.connect(self._toggle_theme)
 
-        header.addWidget(brand_icon_lbl)
-        header.addLayout(title_box)
+        header.addWidget(brand_icon_lbl, alignment=Qt.AlignmentFlag.AlignVCenter)
+        header.addWidget(title_lbl, alignment=Qt.AlignmentFlag.AlignVCenter)
         header.addStretch(1)
-        header.addWidget(self._clients_badge)
-        header.addWidget(self._theme_btn)
+        header.addWidget(self._clients_badge, alignment=Qt.AlignmentFlag.AlignVCenter)
+        header.addWidget(self._theme_btn, alignment=Qt.AlignmentFlag.AlignVCenter)
         outer.addLayout(header)
 
         # Red Server Error Banner (shown only if local server fails to start / listen)

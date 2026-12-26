@@ -1,7 +1,11 @@
 """Generate crisp flat vector and raster icons for IT Share.
 
-Pure white background with clean turquoise (#00BFA5) bidirectional transfer arrows
-and zero fuzzy glow. Outputs:
+Design:
+- Outer background: Pure flat white (#FFFFFF)
+- Center shape: Crisp turquoise rounded square (#00BFA5) with balanced padding and ZERO glow/blur/shadow
+- Arrows inside: Two crisp, bold pure white (#FFFFFF) bidirectional arrows centered neatly inside the square
+
+Outputs:
 - it_share/assets/icon.svg
 - it_share/assets/icon.png (512x512)
 - it_share/assets/apple-touch-icon.png (180x180)
@@ -14,18 +18,18 @@ from __future__ import annotations
 from pathlib import Path
 from PIL import Image, ImageDraw
 
-PRIMARY_HEX = "#00BFA5"
 PRIMARY_RGB = (0, 191, 165, 255)
 WHITE_RGB = (255, 255, 255, 255)
 
 SVG_CONTENT = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect x="0" y="0" width="512" height="512" rx="112" fill="#FFFFFF"/>
-  <!-- Top arrow pointing right -->
-  <path d="M 104 196 H 332 V 142 L 424 212 L 332 282 V 228 H 104 Z"
-        fill="#00BFA5" stroke="#00BFA5" stroke-width="12" stroke-linejoin="round"/>
-  <!-- Bottom arrow pointing left -->
-  <path d="M 408 316 H 180 V 370 L 88 300 L 180 230 V 284 H 408 Z"
-        fill="#00BFA5" stroke="#00BFA5" stroke-width="12" stroke-linejoin="round"/>
+  <!-- Pure flat white outer background -->
+  <rect x="0" y="0" width="512" height="512" fill="#FFFFFF"/>
+  <!-- Crisp turquoise rounded square with balanced padding (zero glow/shadow) -->
+  <rect x="44" y="44" width="424" height="424" rx="92" fill="#00BFA5"/>
+  <!-- Top bold white arrow pointing right -->
+  <path d="M 128 202 H 294 V 154 L 384 216 L 294 278 V 230 H 128 Z" fill="#FFFFFF"/>
+  <!-- Bottom bold white arrow pointing left -->
+  <path d="M 384 310 H 218 V 358 L 128 296 L 218 234 V 282 H 384 Z" fill="#FFFFFF"/>
 </svg>
 """
 
@@ -37,39 +41,44 @@ def _draw_crisp_icon(size: int) -> Image.Image:
     img = Image.new("RGBA", (s, s), WHITE_RGB)
     draw = ImageDraw.Draw(img)
 
-    # Coordinate helper normalized to 512x512 canvas
+    def px(val: float) -> float:
+        return val / 512.0 * s
+
     def pt(x: float, y: float) -> tuple[float, float]:
-        return (x / 512.0 * s, y / 512.0 * s)
+        return (px(x), px(y))
 
-    # Subtle outer border for light-mode visibility on white surfaces (only 0% glow, flat crisp)
-    # Keep pure white background as requested.
+    # Centered turquoise rounded square with clean balanced padding
+    pad = px(44)
+    radius = px(92)
+    draw.rounded_rectangle(
+        [pad, pad, s - pad, s - pad],
+        radius=radius,
+        fill=PRIMARY_RGB,
+    )
 
-    # Top arrow pointing right (shaft + head)
-    shaft_h = 34
-    top_y = 192
+    # Top bold pure white arrow pointing right
     top_arrow = [
-        pt(96, top_y - shaft_h / 2),
-        pt(318, top_y - shaft_h / 2),
-        pt(318, top_y - 62),
-        pt(424, top_y),
-        pt(318, top_y + 62),
-        pt(318, top_y + shaft_h / 2),
-        pt(96, top_y + shaft_h / 2),
+        pt(128, 202),
+        pt(294, 202),
+        pt(294, 154),
+        pt(384, 216),
+        pt(294, 278),
+        pt(294, 230),
+        pt(128, 230),
     ]
-    draw.polygon(top_arrow, fill=PRIMARY_RGB)
+    draw.polygon(top_arrow, fill=WHITE_RGB)
 
-    # Bottom arrow pointing left (shaft + head)
-    bot_y = 320
+    # Bottom bold pure white arrow pointing left
     bot_arrow = [
-        pt(416, bot_y - shaft_h / 2),
-        pt(194, bot_y - shaft_h / 2),
-        pt(194, bot_y - 62),
-        pt(88, bot_y),
-        pt(194, bot_y + 62),
-        pt(194, bot_y + shaft_h / 2),
-        pt(416, bot_y + shaft_h / 2),
+        pt(384, 310),
+        pt(218, 310),
+        pt(218, 358),
+        pt(128, 296),
+        pt(218, 234),
+        pt(218, 282),
+        pt(384, 282),
     ]
-    draw.polygon(bot_arrow, fill=PRIMARY_RGB)
+    draw.polygon(bot_arrow, fill=WHITE_RGB)
 
     return img.resize((size, size), Image.Resampling.LANCZOS)
 

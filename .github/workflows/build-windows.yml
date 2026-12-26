@@ -29,21 +29,51 @@ jobs:
       - name: Run pytest suite
         run: pytest -v
 
-      - name: Build standalone Windows executable
+      - name: Build portable Windows executable (onefile)
         run: pyinstaller --clean --noconfirm IT_Share.spec
 
-      - name: Verify executable output
+      - name: Build Windows onedir bundle for installer
+        run: pyinstaller --clean --noconfirm IT_Share_onedir.spec
+
+      - name: Build Windows installer (IT_Share_Setup_v1.exe) with Inno Setup
         shell: pwsh
         run: |
-          if (!(Test-Path "dist/IT_Share_Windows_v1.exe")) {
-            Write-Error "dist/IT_Share_Windows_v1.exe was not produced!"
-            exit 1
+          $iscc = Get-Command iscc -ErrorAction SilentlyContinue
+          if (-not $iscc) {
+            $defaultIscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+            if (Test-Path $defaultIscc) {
+              $isccPath = $defaultIscc
+            } else {
+              choco install innosetup -y --no-progress
+              $isccPath = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+            }
+          } else {
+            $isccPath = $iscc.Source
           }
-          Get-Item "dist/IT_Share_Windows_v1.exe" | Select-Object Name, Length
+          & $isccPath IT_Share.iss
 
-      - name: Upload Windows executable artifact
+      - name: Verify both executable and installer outputs
+        shell: pwsh
+        run: |
+          $files = @("dist/IT_Share_Windows_v1.exe", "dist/IT_Share_Setup_v1.exe")
+          foreach ($f in $files) {
+            if (!(Test-Path $f)) {
+              Write-Error "$f was not produced!"
+              exit 1
+            }
+            Get-Item $f | Select-Object Name, Length
+          }
+
+      - name: Upload portable Windows executable artifact
         uses: actions/upload-artifact@v4
         with:
           name: IT_Share_Windows_v1
           path: dist/IT_Share_Windows_v1.exe
+          retention-days: 30
+
+      - name: Upload Windows installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: IT_Share_Setup_v1
+          path: dist/IT_Share_Setup_v1.exe
           retention-days: 30

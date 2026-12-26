@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect x="0" y="0" width="512" height="512" rx="112" fill="#FFFFFF"/>
-  <!-- Top arrow pointing right -->
-  <path d="M 104 196 H 332 V 142 L 424 212 L 332 282 V 228 H 104 Z"
-        fill="#00BFA5" stroke="#00BFA5" stroke-width="12" stroke-linejoin="round"/>
-  <!-- Bottom arrow pointing left -->
-  <path d="M 408 316 H 180 V 370 L 88 300 L 180 230 V 284 H 408 Z"
-        fill="#00BFA5" stroke="#00BFA5" stroke-width="12" stroke-linejoin="round"/>
+  <!-- Pure flat white outer background -->
+  <rect x="0" y="0" width="512" height="512" fill="#FFFFFF"/>
+  <!-- Crisp turquoise rounded square with balanced padding (zero glow/shadow) -->
+  <rect x="44" y="44" width="424" height="424" rx="92" fill="#00BFA5"/>
+  <!-- Top bold white arrow pointing right -->
+  <path d="M 128 202 H 294 V 154 L 384 216 L 294 278 V 230 H 128 Z" fill="#FFFFFF"/>
+  <!-- Bottom bold white arrow pointing left -->
+  <path d="M 384 310 H 218 V 358 L 128 296 L 218 234 V 282 H 384 Z" fill="#FFFFFF"/>
 </svg>
