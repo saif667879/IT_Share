@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <!-- Pure flat white outer background -->
-  <rect x="0" y="0" width="512" height="512" fill="#FFFFFF"/>
-  <!-- Crisp turquoise rounded square with balanced padding (zero glow/shadow) -->
-  <rect x="44" y="44" width="424" height="424" rx="92" fill="#00BFA5"/>
+  <!-- Transparent outer canvas with pure white rounded-square (squircle) container (~23% radius) -->
+  <rect x="8" y="8" width="496" height="496" rx="116" fill="#FFFFFF"/>
+  <!-- Crisp turquoise inner rounded square with balanced padding (zero glow/shadow) -->
+  <rect x="64" y="64" width="384" height="384" rx="84" fill="#00BFA5"/>
   <!-- Top bold white arrow pointing right -->
-  <path d="M 128 202 H 294 V 154 L 384 216 L 294 278 V 230 H 128 Z" fill="#FFFFFF"/>
+  <path d="M 136 194 H 288 V 162 L 376 210 L 288 258 V 226 H 136 Z" fill="#FFFFFF"/>
   <!-- Bottom bold white arrow pointing left -->
-  <path d="M 384 310 H 218 V 358 L 128 296 L 218 234 V 282 H 384 Z" fill="#FFFFFF"/>
+  <path d="M 376 286 H 224 V 254 L 136 302 L 224 350 V 318 H 376 Z" fill="#FFFFFF"/>
 </svg>
